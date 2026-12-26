@@ -125,12 +125,15 @@ impl<'a, W: Write> serde::ser::Serializer for &'a mut Serializer<W> {
             '"'
         };
         write!(self.w, "{delimiter}")?;
-        for c in v.chars() {
-            match crate::char::escape(delimiter, c) {
-                Some(escaped) => write!(self.w, "{escaped}")?,
-                None => write!(self.w, "{c}")?,
+        let mut start = 0;
+        for (i, c) in v.char_indices() {
+            if let Some(escaped) = crate::char::escape(delimiter, c) {
+                self.w.write_all(&v.as_bytes()[start..i])?;
+                self.w.write_all(escaped.as_bytes())?;
+                start = i + c.len_utf8();
             }
         }
+        self.w.write_all(&v.as_bytes()[start..])?;
         write!(self.w, "{delimiter}")?;
         Ok(())
     }
