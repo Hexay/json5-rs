@@ -518,7 +518,7 @@ impl<W: Write> serde::ser::Serializer for MapKey<'_, W> {
     where
         T: ?Sized + Serialize,
     {
-        self.ser.serialize_some(v)
+        v.serialize(self)
     }
 
     fn serialize_unit(self) -> Result<Self::Ok> {

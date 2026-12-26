@@ -325,3 +325,21 @@ fn enum_representations() {
         );
     }
 }
+
+#[test]
+fn serialize_optional_keys() {
+    let map = |key| IndexMap::from([(key, 1)]);
+    assert_eq!(
+        to_string(&map(Some(5))),
+        to_string(&IndexMap::from([(5, 1)]))
+    );
+    assert_eq!(
+        json5::from_str(&to_string(&map(Some(5))).unwrap()),
+        Ok(map(Some(5)))
+    );
+    assert_eq!(
+        to_string(&IndexMap::from([(Some("a"), 1)])),
+        to_string(&IndexMap::from([("a", 1)]))
+    );
+    assert!(to_string(&IndexMap::from([(Some(vec![5]), 1)])).is_err());
+}
